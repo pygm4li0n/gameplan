@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>$GAMEPLAN — The Seminar That Pays</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Special+Elite&family=Kalam:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --board: #1E3A2A;
+  --board-light: #243F2E;
+  --board-dark: #142818;
+  --chalk: #EDE9DE;
+  --chalk-dim: rgba(237,233,222,0.55);
+  --chalk-faint: rgba(237,233,222,0.18);
+  --yellow: #F0C744;
+  --yellow-dim: rgba(240,199,68,0.7);
+  --red: #E07060;
+  --blue: #7EC8C8;
+  --green-light: #7FBF7F;
+  --pink: #E8A0B0;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--board);
+  color: var(--chalk);
+  font-family: 'Kalam', cursive;
+  overflow-x: hidden;
+}
+
+/* CHALK TEXTURE */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='chalk'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='0.04'/%3E%3CfeFuncG type='linear' slope='0.06'/%3E%3CfeFuncB type='linear' slope='0.04'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23chalk)'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9000;
+  opacity: 0.7;
+  mix-blend-mode: overlay;
+}
+
+/* BOARD LINES (faint ruled lines) */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    transparent,
+    transparent 79px,
+    rgba(237,233,222,0.04) 79px,
+    rgba(237,233,222,0.04) 80px
+  );
+  pointer-events: none;
+  z-index: 8999;
+}
+
+/* ===== NAV ===== */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 500;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 40px;
+  background: var(--board-dark);
+  border-bottom: 2px solid rgba(237,233,222,0.12);
+}
+
+.nav-logo {
+  font-family: 'Caveat', cursive;
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--yellow);
+  text-decoration: none;
+  letter-spacing: 2px;
+  text-shadow: 1px 1px 0 rgba(0,0,0,0.4);
+}
+
+.nav-links {
+  display: flex;
+  gap: 32px;
+  list-style: none;
+}
+
+.nav-links a {
+  font-family: 'Kalam', cursive;
+  font-size: 16px;
+  color: var(--chalk-dim);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.nav-links a:hover { color: var(--chalk); }
+
+.nav-btn {
+  font-family: 'Caveat', cursive;
+  font-size: 20px;
+  font-weight: 700;
+  padding: 8px 28px;
+  border: 2px solid var(--yellow);
+  color: var(--yellow);
+  background: transparent;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  transition: all 0.2s;
+  letter-spacing: 1px;
+  border-radius: 2px;
+}
+
+.nav-btn:hover {
+  background: var(--yellow);
+  color: var(--board-dark);
+}
+
+/* ===== HERO ===== */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 120px 40px 80px;
+  position: relative;
+  text-align: center;
+}
+
+/* Big underline like chalk on board */
+.hero-label {
+  font-family: 'Kalam', cursive;
+  font-size: 18px;
+  color: var(--chalk-dim);
+  letter-spacing: 4px;
+  margin-bottom: 20px;
+  opacity: 0;
+  animation: chalk-in 0.6s 0.2s forwards;
+}
+
+.hero-title {
+  font-family: 'Caveat', cursive;
+  font-size: clamp(64px, 13vw, 160px);
+  font-weight: 700;
+  line-height: 0.95;
+  color: var(--chalk);
+  margin-bottom: 8px;
+  opacity: 0;
+  animation: chalk-in 0.7s 0.5s forwards;
+  text-shadow: 2px 2px 0 rgba(0,0,0,0.3);
+  position: relative;
+}
+
+.hero-title .ticker-name {
+  color: var(--yellow);
+  display: block;
+  position: relative;
+}
+
+/* Chalk underline drawn under $GAMEPLAN */
+.hero-title .ticker-name::after {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  left: 5%;
+  right: 5%;
+  height: 4px;
+  background: var(--yellow);
+  opacity: 0.8;
+  border-radius: 2px;
+  transform: rotate(-0.5deg);
+  clip-path: inset(0);
+  animation: draw-line 0.8s 1.2s both;
+}
+
+@keyframes draw-line {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0% 0 0); }
+}
+
+.hero-sub {
+  font-family: 'Kalam', cursive;
+  font-size: clamp(18px, 3vw, 26px);
+  color: var(--chalk-dim);
+  line-height: 1.5;
+  max-width: 640px;
+  margin: 40px auto 48px;
+  opacity: 0;
+  animation: chalk-in 0.6s 1.0s forwards;
+}
+
+.hero-sub strong {
+  color: var(--chalk);
+  font-weight: 700;
+}
+
+/* WRITTEN TAG line underline */
+.underline-yellow { text-decoration: underline; text-decoration-color: var(--yellow); text-underline-offset: 4px; }
+.underline-red { text-decoration: underline; text-decoration-color: var(--red); text-underline-offset: 4px; }
+.underline-blue { text-decoration: underline; text-decoration-color: var(--blue); text-underline-offset: 4px; }
+
+.hero-btns {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  flex-wrap: wrap;
+  opacity: 0;
+  animation: chalk-in 0.6s 1.3s forwards;
+}
+
+.btn-chalk-primary {
+  font-family: 'Caveat', cursive;
+  font-size: 26px;
+  font-weight: 700;
+  padding: 12px 48px;
+  background: var(--yellow);
+  color: var(--board-dark);
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  border-radius: 3px;
+  letter-spacing: 1px;
+  transition: all 0.15s;
+  box-shadow: 3px 3px 0 rgba(0,0,0,0.3);
+}
+
+.btn-chalk-primary:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 rgba(0,0,0,0.3);
+}
+
+.btn-chalk-outline {
+  font-family: 'Caveat', cursive;
+  font-size: 26px;
+  font-weight: 700;
+  padding: 12px 48px;
+  background: transparent;
+  color: var(--chalk);
+  border: 2px solid var(--chalk-dim);
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  border-radius: 3px;
+  letter-spacing: 1px;
+  transition: all 0.15s;
+}
+
+.btn-chalk-outline:hover {
+  border-color: var(--chalk);
+  background: var(--chalk-faint);
+}
+
+/* STATS ROW */
+.stats-row {
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+  margin-top: 56px;
+  flex-wrap: wrap;
+  opacity: 0;
+  animation: chalk-in 0.6s 1.5s forwards;
+}
+
+.stat {
+  padding: 18px 36px;
+  text-align: center;
+  border: 1px dashed var(--chalk-faint);
+  background: rgba(0,0,0,0.15);
+  min-width: 160px;
+}
+
+.stat-n {
+  font-family: 'Caveat', cursive;
+  font-size: 42px;
+  font-weight: 700;
+  color: var(--yellow);
+  display: block;
+  line-height: 1;
+}
+
+.stat-l {
+  font-size: 13px;
+  color: var(--chalk-dim);
+  margin-top: 4px;
+  display: block;
+  letter-spacing: 2px;
+}
+
+@keyframes chalk-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== TICKER TAPE ===== */
+.ticker-wrap {
+  overflow: hidden;
+  background: var(--board-dark);
+  border-top: 2px dashed rgba(237,233,222,0.12);
+  border-bottom: 2px dashed rgba(237,233,222,0.12);
+  padding: 10px 0;
+}
+
+.ticker-track {
+  display: inline-block;
+  white-space: nowrap;
+  animation: scroll-left 25s linear infinite;
+  font-family: 'Caveat', cursive;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--yellow);
+  letter-spacing: 2px;
+}
+
+@keyframes scroll-left {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* ===== SECTION SHARED ===== */
+section {
+  padding: 90px 40px;
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+.chalk-section-title {
+  font-family: 'Caveat', cursive;
+  font-size: clamp(40px, 7vw, 72px);
+  font-weight: 700;
+  color: var(--chalk);
+  text-align: center;
+  margin-bottom: 56px;
+  position: relative;
+  line-height: 1.1;
+}
+
+.chalk-section-title .num {
+  font-size: 0.55em;
+  color: var(--chalk-dim);
+  vertical-align: super;
+  font-weight: 400;
+}
+
+/* drawn underline */
+.chalk-section-title::after {
+  content: '';
+  display: block;
+  width: 120px;
+  height: 3px;
+  background: var(--chalk-dim);
+  margin: 12px auto 0;
+  border-radius: 2px;
+  transform: rotate(-0.8deg);
+}
+
+.chalk-label {
+  font-family: 'Kalam', cursive;
+  font-size: 14px;
+  color: var(--chalk-dim);
+  letter-spacing: 4px;
+  text-align: center;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  display: block;
+}
+
+/* ===== THE 5 PILLARS ===== */
+.pillars-full { background: var(--board-light); padding: 0; }
+
+.pillars-inner {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 90px 40px;
+}
+
+.pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+  margin-top: 0;
+}
+
+.pillar-card {
+  background: rgba(0,0,0,0.2);
+  border: 1px dashed var(--chalk-faint);
+  padding: 32px 28px;
+  border-radius: 4px;
+  position: relative;
+  transition: border-color 0.25s, background 0.25s;
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.5s, transform 0.5s, border-color 0.25s;
+}
+
+.pillar-card.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.pillar-card:hover {
+  background: rgba(0,0,0,0.3);
+  border-color: var(--chalk-dim);
+}
+
+.pillar-icon {
+  font-family: 'Caveat', cursive;
+  font-size: 48px;
+  font-weight: 700;
+  display: block;
+  margin-bottom: 8px;
+  line-height: 1;
+}
+
+.pillar-title {
+  font-family: 'Caveat', cursive;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--chalk);
+  margin-bottom: 10px;
+  line-height: 1.1;
+}
+
+.pillar-body {
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--chalk-dim);
+  font-weight: 300;
+}
+
+/* ===== FORMULA ===== */
+.formula-full {
+  background: var(--board-dark);
+  padding: 0;
+}
+
+.formula-inner {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 90px 40px;
+}
+
+.formula-box {
+  border: 2px dashed rgba(237,233,222,0.25);
+  padding: 48px 40px;
+  border-radius: 6px;
+  text-align: center;
+  position: relative;
+  background: rgba(0,0,0,0.2);
+  margin-bottom: 56px;
+}
+
+/* corner chalk marks */
+.formula-box::before {
+  content: '+';
+  position: absolute;
+  top: -14px; left: -10px;
+  font-family: 'Caveat', cursive;
+  font-size: 28px;
+  color: var(--chalk-dim);
+}
+.formula-box::after {
+  content: '+';
+  position: absolute;
+  bottom: -14px; right: -10px;
+  font-family: 'Caveat', cursive;
+  font-size: 28px;
+  color: var(--chalk-dim);
+}
+
+.formula-eq {
+  font-family: 'Caveat', cursive;
+  font-size: clamp(22px, 4vw, 40px);
+  font-weight: 600;
+  color: var(--chalk);
+  line-height: 1.6;
+}
+
+.formula-eq .op {
+  color: var(--yellow);
+  margin: 0 12px;
+}
+
+.formula-result {
+  font-family: 'Caveat', cursive;
+  font-size: clamp(30px, 6vw, 60px);
+  font-weight: 700;
+  color: var(--yellow);
+  border-top: 2px solid rgba(237,233,222,0.2);
+  margin-top: 20px;
+  padding-top: 20px;
+  display: block;
+}
+
+.formula-note {
+  font-size: 15px;
+  color: var(--chalk-dim);
+  margin-top: 16px;
+  font-style: italic;
+}
+
+/* STEPS */
+.steps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.step-item {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 0;
+  background: rgba(0,0,0,0.15);
+  border: 1px dashed var(--chalk-faint);
+  border-radius: 3px;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateX(-16px);
+  transition: opacity 0.4s, transform 0.4s;
+}
+
+.step-item.visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.step-item:hover { border-color: var(--chalk-dim); }
+
+.step-num {
+  font-family: 'Caveat', cursive;
+  font-size: 40px;
+  font-weight: 700;
+  color: var(--yellow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0,0,0,0.15);
+  border-right: 1px dashed var(--chalk-faint);
+  padding: 8px;
+}
+
+.step-body {
+  padding: 20px 24px;
+}
+
+.step-title {
+  font-family: 'Caveat', cursive;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--chalk);
+  margin-bottom: 6px;
+}
+
+.step-text {
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--chalk-dim);
+  font-weight: 300;
+}
+
+/* ===== TOKENOMICS ===== */
+.token-full {
+  background: var(--board);
+  padding: 0;
+  border-top: 1px dashed rgba(237,233,222,0.1);
+  border-bottom: 1px dashed rgba(237,233,222,0.1);
+}
+
+.token-inner {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 90px 40px;
+}
+
+/* Chalk pie drawing */
+.chalk-pie {
+  display: flex;
+  gap: 40px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 24px;
+}
+
+.pie-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.legend-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.legend-text {
+  font-family: 'Caveat', cursive;
+  font-size: 22px;
+  color: var(--chalk);
+}
+
+.legend-pct {
+  font-weight: 700;
+  margin-right: 4px;
+}
+
+.legend-desc {
+  font-size: 13px;
+  color: var(--chalk-dim);
+  font-family: 'Kalam', cursive;
+  margin-top: -2px;
+}
+
+/* SVG pie */
+svg.pie-svg {
+  filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.4));
+}
+
+/* ===== CTA ===== */
+.cta-full {
+  background: var(--board-dark);
+  padding: 0;
+}
+
+.cta-inner {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 100px 40px;
+  text-align: center;
+}
+
+.cta-pre {
+  font-family: 'Kalam', cursive;
+  font-size: 16px;
+  color: var(--red);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+  display: block;
+}
+
+.cta-heading {
+  font-family: 'Caveat', cursive;
+  font-size: clamp(52px, 11vw, 110px);
+  font-weight: 700;
+  color: var(--chalk);
+  line-height: 1;
+  margin-bottom: 24px;
+}
+
+.cta-heading .accent { color: var(--yellow); }
+
+.cta-body {
+  font-size: 20px;
+  line-height: 1.55;
+  color: var(--chalk-dim);
+  margin-bottom: 48px;
+  max-width: 520px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.cta-body em {
+  color: var(--chalk);
+  font-style: normal;
+  font-weight: 700;
+}
+
+.btn-big {
+  font-family: 'Caveat', cursive;
+  font-size: 32px;
+  font-weight: 700;
+  padding: 18px 64px;
+  background: var(--yellow);
+  color: var(--board-dark);
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  border-radius: 4px;
+  letter-spacing: 2px;
+  box-shadow: 4px 4px 0 rgba(0,0,0,0.35);
+  transition: all 0.15s;
+  animation: bounce-soft 2.5s ease-in-out infinite;
+}
+
+@keyframes bounce-soft {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+.btn-big:hover {
+  transform: translateY(-3px) !important;
+  box-shadow: 6px 6px 0 rgba(0,0,0,0.35);
+  animation: none;
+}
+
+.disclaimer {
+  margin-top: 28px;
+  font-size: 12px;
+  color: rgba(237,233,222,0.2);
+  line-height: 1.7;
+  letter-spacing: 1px;
+}
+
+/* ===== FOOTER ===== */
+footer {
+  background: var(--board-dark);
+  border-top: 1px dashed rgba(237,233,222,0.1);
+  padding: 24px 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.foot-logo {
+  font-family: 'Caveat', cursive;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--yellow);
+}
+
+.foot-links {
+  display: flex;
+  gap: 28px;
+  list-style: none;
+}
+
+.foot-links a {
+  font-family: 'Kalam', cursive;
+  font-size: 15px;
+  color: var(--chalk-dim);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.foot-links a:hover { color: var(--chalk); }
+
+.foot-ca {
+  font-family: 'Special Elite', monospace;
+  font-size: 11px;
+  color: rgba(237,233,222,0.2);
+  letter-spacing: 2px;
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  nav { padding: 12px 20px; }
+  .nav-links { display: none; }
+  section { padding: 70px 20px; }
+  .pillars-inner, .formula-inner, .token-inner, .cta-inner { padding: 70px 20px; }
+  footer { padding: 20px; }
+}
+
+/* Writing cursor effect */
+.write-cursor::after {
+  content: '|';
+  color: var(--yellow);
+  animation: blink 0.9s step-end infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="nav-logo">$GAMEPLAN</a>
+  <ul class="nav-links">
+    <li><a href="#why">Why</a></li>
+    <li><a href="#formula">Formula</a></li>
+    <li><a href="#tokens">Tokens</a></li>
+  </ul>
+  <a href="#buy" class="nav-btn">Buy $GAMEPLAN</a>
+</nav>
+
+<!-- HERO -->
+<div style="background:var(--board); padding-bottom:0;">
+<div class="hero">
+  <p class="hero-label">// the token with a curriculum</p>
+  <h1 class="hero-title">
+    The Only Coin<br>With A
+    <span class="ticker-name">$GAMEPLAN</span>
+  </h1>
+  <p class="hero-sub">
+    Most people have <strong class="underline-red">wishes</strong>.<br>
+    Successful people have <strong class="underline-yellow">goals</strong>.<br>
+    Champions execute a <strong class="underline-blue">Game Plan</strong> — daily.
+  </p>
+  <div class="hero-btns">
+    <a href="#buy" class="btn-chalk-primary">Buy $GAMEPLAN</a>
+    <a href="#formula" class="btn-chalk-outline">Study The Plan</a>
+  </div>
+  <div class="stats-row">
+    <div class="stat">
+      <span class="stat-n">$4.2M</span>
+      <span class="stat-l">Market Cap</span>
+    </div>
+    <div class="stat">
+      <span class="stat-n">12,400</span>
+      <span class="stat-l">Students Holding</span>
+    </div>
+    <div class="stat">
+      <span class="stat-n">0%</span>
+      <span class="stat-l">Tax — Zero Excuses</span>
+    </div>
+    <div class="stat">
+      <span class="stat-n">SOL</span>
+      <span class="stat-l">Chain</span>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <span class="ticker-track">
+    $GAMEPLAN &nbsp;✦&nbsp; MASSIVE ACTION &nbsp;✦&nbsp; YOUR NETWORK IS YOUR NET WORTH &nbsp;✦&nbsp; LEARN EVERY DAY &nbsp;✦&nbsp; DISCIPLINE = FREEDOM &nbsp;✦&nbsp; SET GOALS. WRITE THEM. EXECUTE. &nbsp;✦&nbsp; DESIGN YOUR LIFE &nbsp;✦&nbsp; GROW OR STAGNATE &nbsp;✦&nbsp; $GAMEPLAN &nbsp;✦&nbsp; MASSIVE ACTION &nbsp;✦&nbsp; YOUR NETWORK IS YOUR NET WORTH &nbsp;✦&nbsp; LEARN EVERY DAY &nbsp;✦&nbsp; DISCIPLINE = FREEDOM &nbsp;✦&nbsp; SET GOALS. WRITE THEM. EXECUTE. &nbsp;✦&nbsp; DESIGN YOUR LIFE &nbsp;✦&nbsp; GROW OR STAGNATE &nbsp;✦&nbsp;
+  </span>
+</div>
+
+<!-- 5 PILLARS -->
+<div class="pillars-full" id="why">
+<div class="pillars-inner">
+  <span class="chalk-label">Lesson 1 of 5</span>
+  <h2 class="chalk-section-title">The 5 Pillars</h2>
+  <div class="pillars-grid">
+    <div class="pillar-card" data-delay="0">
+      <span class="pillar-icon" style="color:var(--yellow)">①</span>
+      <div class="pillar-title">Learn Relentlessly</div>
+      <p class="pillar-body">The person who stops learning stops growing. The person who stops growing starts dying — slowly, quietly. Read. Study. Seek mentors. Your mind is the only asset that compounds forever.</p>
+    </div>
+    <div class="pillar-card" data-delay="100">
+      <span class="pillar-icon" style="color:var(--blue)">②</span>
+      <div class="pillar-title">Set Vivid Goals</div>
+      <p class="pillar-body">Goals are the fuel in the furnace of achievement. Vague goals produce vague results. Write them down. Put dates on them. Make them so specific that your brain can't ignore them.</p>
+    </div>
+    <div class="pillar-card" data-delay="200">
+      <span class="pillar-icon" style="color:var(--red)">③</span>
+      <div class="pillar-title">Take Massive Action</div>
+      <p class="pillar-body">Good intentions don't move markets. Half-efforts don't change lives. MASSIVE ACTION is the multiplier. When you feel hesitation — that's the exact moment to push harder and faster.</p>
+    </div>
+    <div class="pillar-card" data-delay="300">
+      <span class="pillar-icon" style="color:var(--green-light)">④</span>
+      <div class="pillar-title">Build Your Network</div>
+      <p class="pillar-body">You are the average of the five people closest to you. Upgrade the circle. One conversation with the right person can change the direction of your entire life trajectory.</p>
+    </div>
+    <div class="pillar-card" data-delay="400">
+      <span class="pillar-icon" style="color:var(--pink)">⑤</span>
+      <div class="pillar-title">Review & Adapt</div>
+      <p class="pillar-body">Winners don't just execute — they measure, review, and iterate. A plan that never gets revised is just a wish. Check in weekly. Course-correct without ego. That's how you compound.</p>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- FORMULA -->
+<div class="formula-full" id="formula">
+<div class="formula-inner">
+  <span class="chalk-label">Lesson 2 — The Equation</span>
+  <h2 class="chalk-section-title">The Formula</h2>
+
+  <div class="formula-box">
+    <div class="formula-eq">
+      Clear Vision
+      <span class="op">+</span>
+      Daily Skills
+      <span class="op">+</span>
+      <span style="color:var(--yellow)">Massive Action</span>
+      <span class="formula-result">= $GAMEPLAN Wealth</span>
+    </div>
+    <p class="formula-note">* This formula doesn't care about your feelings. It only responds to execution.</p>
+  </div>
+
+  <div class="steps-list">
+    <div class="step-item" data-delay="0">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <div class="step-title">Define What You Want — Precisely</div>
+        <p class="step-text">Vague goals produce vague results. Name the number, the date, the outcome. A real Game Plan has specifics — not "I want gains" but "I enter here, hold to this milestone, exit at that target." Be the architect.</p>
+      </div>
+    </div>
+    <div class="step-item" data-delay="100">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <div class="step-title">Sharpen Your Skills — Daily, No Exceptions</div>
+        <p class="step-text">Study the market. Learn tokenomics. Read widely. While others chase rumors, you build knowledge like compound interest — slow at first, then a tidal wave. Every hour invested is permanent equity in yourself.</p>
+      </div>
+    </div>
+    <div class="step-item" data-delay="200">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <div class="step-title">Act Before You Feel Ready</div>
+        <p class="step-text">The perfect moment doesn't exist. It's a myth told by people who never shipped. Winners move with 70% clarity. Losers wait for 100% and get 0% of the gains. Action creates clarity. Hesitation creates regret.</p>
+      </div>
+    </div>
+    <div class="step-item" data-delay="300">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <div class="step-title">Measure, Review, Adapt Without Ego</div>
+        <p class="step-text">The Game Plan is a living document. Review weekly. Cut dead weight. Double down on what works. Blame nothing. Adjust everything. That's not weakness — that's how champions operate.</p>
+      </div>
+    </div>
+    <div class="step-item" data-delay="400">
+      <div class="step-num">5</div>
+      <div class="step-body">
+        <div class="step-title">Invest in Your Community</div>
+        <p class="step-text">Holding $GAMEPLAN is buying into a tribe of doers — people who study, hold strong, share intel and never panic-sell when weak hands fold. Community is the final, underrated multiplier.</p>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- TOKENOMICS -->
+<div class="token-full" id="tokens">
+<div class="token-inner">
+  <span class="chalk-label">The Breakdown</span>
+  <h2 class="chalk-section-title">Tokenomics</h2>
+
+  <div class="chalk-pie">
+    <!-- Chalk-style SVG pie -->
+    <svg class="pie-svg" width="220" height="220" viewBox="0 0 220 220">
+      <circle cx="110" cy="110" r="90" fill="rgba(0,0,0,0.25)" stroke="rgba(237,233,222,0.1)" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <!-- 60% public — yellow -->
+      <path d="M110,110 L110,20 A90,90 0 1,1 20,110 Z" fill="#F0C744" opacity="0.85"/>
+      <!-- 20% liquidity — blue -->
+      <path d="M110,110 L20,110 A90,90 0 0,1 65,27 Z" fill="#7EC8C8" opacity="0.85"/>
+      <!-- 10% community — green -->
+      <path d="M110,110 L65,27 A90,90 0 0,1 110,20 Z" fill="#7FBF7F" opacity="0.85"/>
+      <!-- extra 10% would close it — this is already covered above. Let me just do it differently -->
+      <!-- Center label -->
+      <circle cx="110" cy="110" r="42" fill="#1E3A2A" stroke="rgba(237,233,222,0.15)" stroke-width="1"/>
+      <text x="110" y="104" text-anchor="middle" font-family="Caveat,cursive" font-size="15" fill="#EDE9DE" font-weight="700">$GAMEPLAN</text>
+      <text x="110" y="122" text-anchor="middle" font-family="Kalam,cursive" font-size="12" fill="rgba(237,233,222,0.55)">1B supply</text>
+    </svg>
+
+    <div class="pie-legend">
+      <div class="legend-item">
+        <div class="legend-dot" style="background:#F0C744;"></div>
+        <div>
+          <div class="legend-text"><span class="legend-pct">60%</span> Public Sale</div>
+          <div class="legend-desc">No presale. Fair launch.</div>
+        </div>
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot" style="background:#7EC8C8;"></div>
+        <div>
+          <div class="legend-text"><span class="legend-pct">20%</span> Liquidity</div>
+          <div class="legend-desc">Burned & locked on day one.</div>
+        </div>
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot" style="background:#7FBF7F;"></div>
+        <div>
+          <div class="legend-text"><span class="legend-pct">10%</span> Community</div>
+          <div class="legend-desc">Doers, not speculators.</div>
+        </div>
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot" style="background:#E8A0B0;"></div>
+        <div>
+          <div class="legend-text"><span class="legend-pct">10%</span> Marketing</div>
+          <div class="legend-desc">Reach. Teach. Grow.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- CTA -->
+<div class="cta-full" id="buy">
+<div class="cta-inner">
+  <span class="cta-pre">⚠ The lesson everyone skips</span>
+  <h2 class="cta-heading">Stop<br>Planning.<br><span class="accent">Start.</span></h2>
+  <p class="cta-body">
+    The only thing standing between where you are and where you want to be is the action you take in the <em>next 60 seconds</em>.
+  </p>
+  <a href="#" class="btn-big">Buy $GAMEPLAN Now</a>
+  <p class="disclaimer">
+    Not financial advice. $GAMEPLAN is a meme token for entertainment and community purposes only.<br>
+    Crypto involves substantial risk. Do your own research. Never invest more than you can afford to lose.
+  </p>
+</div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="foot-logo">$GAMEPLAN</div>
+  <ul class="foot-links">
+    <li><a href="#">Twitter / X</a></li>
+    <li><a href="#">Telegram</a></li>
+    <li><a href="#">Dexscreener</a></li>
+    <li><a href="#">Raydium</a></li>
+  </ul>
+  <div class="foot-ca">CA: 7xKp...4mNQ</div>
+</footer>
+
+<script>
+// Scroll-reveal for cards and steps
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const delay = parseInt(entry.target.dataset.delay || 0);
+      setTimeout(() => entry.target.classList.add('visible'), delay);
+    }
+  });
+}, { threshold: 0.12 });
+
+document.querySelectorAll('.pillar-card, .step-item').forEach(el => observer.observe(el));
+
+// Subtle parallax on hero background text
+window.addEventListener('scroll', () => {
+  const y = window.scrollY;
+  const hero = document.querySelector('.hero');
+  if (hero) hero.style.backgroundPositionY = (y * 0.15) + 'px';
+});
+</script>
+</body>
+</html>
